@@ -1,6 +1,6 @@
 {
-  "name": "foundry-local-chat",
-  "displayName": "Foundry Local Chat",
+  "name": "foundry-local-chat-provider",
+  "displayName": "Foundry Local Chat by Senssei",
   "description": "Use your local Foundry Local models in VS Code chat — no cloud, no API key.",
   "version": "0.1.0",
   "publisher": "senssei",
@@ -96,7 +96,9 @@
     "live": "tsc -p . && node out/livecheck.js",
     "integration": "tsc -p . && node out/runTest.js",
     "package": "npx @vscode/vsce package",
+    "package:pre-release": "npx @vscode/vsce package --pre-release",
     "publish": "npx @vscode/vsce publish",
+    "publish:pre-release": "npx @vscode/vsce publish --pre-release",
     "vscode:prepublish": "tsc -p ."
   },
   "devDependencies": {

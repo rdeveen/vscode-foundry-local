@@ -1,4 +1,4 @@
-# Foundry Local Chat
+# Foundry Local Chat by Senssei
 
 Adds your locally-downloaded [Foundry Local](https://learn.microsoft.com/azure/ai-foundry/foundry-local/)
 models to the VS Code chat model picker. No cloud, no API key, no per-token cost —
@@ -14,7 +14,7 @@ Models are shown in separate **Foundry Local CLI** and **Foundry Toolkit** group
 ```bash
 npm install
 npm run package
-code --install-extension foundry-local-chat-0.1.0.vsix
+code --install-extension foundry-local-chat-provider-0.1.0.vsix
 ```
 
 Then reload the window. Foundry Local appears as its own group in the model picker.
@@ -24,6 +24,21 @@ or `http://localhost:5272` endpoint. Start the Toolkit local server before refre
 picker. The CLI daemon's random endpoint is not used as a Toolkit endpoint.
 
 Press <kbd>F5</kbd> instead to run it from source in the Extension Development Host.
+
+## Prerelease
+
+Build a Marketplace prerelease VSIX without publishing it:
+
+```bash
+npm test
+npm run package:pre-release
+```
+
+To publish the prerelease after setting `VSCE_PAT`:
+
+```bash
+npm run publish:pre-release
+```
 
 ## Getting a model
 
