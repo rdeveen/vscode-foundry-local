@@ -3,6 +3,7 @@
 .claude/**
 .serena*/**
 .github/**
+.git/**
 scripts/**
 src/**
 out/**/*.map
@@ -11,6 +12,12 @@ out/livecheck.*
 out/runTest.*
 out/test/**
 node_modules/**
+vsix_extracted/**
+coverage/**
+*.zip
+*.log
+.env
+.env.*
 tsconfig.json
 package-lock.json
 .gitignore
