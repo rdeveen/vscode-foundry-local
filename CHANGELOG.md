@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Separates Foundry Local CLI and Foundry Toolkit models into distinct provider groups.
+- Removes the deprecated language model provider `managementCommand` contribution.
+- Adds stable and prerelease packaging commands.
+- Expands Git and VSIX package ignore rules for generated artifacts.
+
 ## 0.1.0
 
 First release.

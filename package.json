@@ -2,7 +2,7 @@
   "name": "foundry-local-chat-provider",
   "displayName": "Foundry Local Chat by Senssei",
   "description": "Use your local Foundry Local models in VS Code chat — no cloud, no API key.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "senssei",
   "license": "MIT",
   "icon": "icon.png",

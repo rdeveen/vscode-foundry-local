@@ -14,7 +14,7 @@ Models are shown in separate **Foundry Local CLI** and **Foundry Toolkit** group
 ```bash
 npm install
 npm run package
-code --install-extension foundry-local-chat-provider-0.1.0.vsix
+code --install-extension foundry-local-chat-provider-0.1.1.vsix
 ```
 
 Then reload the window. Foundry Local appears as its own group in the model picker.
