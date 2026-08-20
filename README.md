@@ -5,6 +5,7 @@ models to the VS Code chat model picker. No cloud, no API key, no per-token cost
 prompts never leave the machine.
 
 Works with the `foundry` CLI and with the AI Toolkit, which serve the same `/v1` API.
+Models are shown in separate **Foundry Local CLI** and **Foundry Toolkit** groups.
 
 ![the model picker showing a Foundry Local group](https://raw.githubusercontent.com/senssei/vscode-foundry-local/main/icon.png)
 
@@ -17,6 +18,10 @@ code --install-extension foundry-local-chat-0.1.0.vsix
 ```
 
 Then reload the window. Foundry Local appears as its own group in the model picker.
+
+The Foundry Toolkit group is discovered independently at its default `http://127.0.0.1:5272`
+or `http://localhost:5272` endpoint. Start the Toolkit local server before refreshing the model
+picker. The CLI daemon's random endpoint is not used as a Toolkit endpoint.
 
 Press <kbd>F5</kbd> instead to run it from source in the Extension Development Host.
 
@@ -39,7 +44,7 @@ different endpoint or executable.
 
 | Setting | Default | |
 |---|---|---|
-| `foundryLocal.endpoint` | *(auto)* | Base URL. Empty = discover via the CLI, then port 5272. |
+| `foundryLocal.endpoint` | *(auto)* | Optional base URL for the Foundry Local CLI provider. Empty = discover via the `foundry` CLI. |
 | `foundryLocal.cliPath` | *(PATH)* | Full path to `foundry`, if it isn't on PATH. |
 | `foundryLocal.maxInputTokens` | 8192 | Context window reported to VS Code. |
 | `foundryLocal.maxOutputTokens` | 4096 | Max tokens per completion. |
@@ -65,6 +70,19 @@ extension. Three things differ by platform:
 - **All platforms** — the AI Toolkit fallback probes port 5272 on both `127.0.0.1`
   and `localhost`, because a dual-stack box may resolve `localhost` to `::1` while the
   server only listens on IPv4.
+
+## Troubleshooting
+
+The two providers are independent:
+
+- **Foundry Local CLI** uses `foundry server status` and the random port reported by the CLI.
+- **Foundry Toolkit** uses only `http://127.0.0.1:5272` or `http://localhost:5272`.
+
+If **Foundry Toolkit** is missing from the model picker, its server is not responding at either
+Toolkit endpoint. VS Code hides providers that return no models. Start the Toolkit local server,
+confirm that `GET http://127.0.0.1:5272/v1/models` returns a model list, and refresh the picker.
+Seeing **Microsoft Foundry via Foundry Toolkit** in the picker is a separate built-in provider;
+it does not mean this extension's Toolkit endpoint is running.
 
 ## Development
 

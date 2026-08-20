@@ -44,8 +44,12 @@
     "languageModelChatProviders": [
       {
         "vendor": "foundry-local",
-        "displayName": "Foundry Local",
+        "displayName": "Foundry Local CLI",
         "managementCommand": "foundryLocal.manage"
+      },
+      {
+        "vendor": "foundry-toolkit",
+        "displayName": "Foundry Toolkit"
       }
     ],
     "commands": [

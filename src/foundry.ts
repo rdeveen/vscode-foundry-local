@@ -181,12 +181,6 @@ export async function discoverEndpoint(configured?: string): Promise<string> {
 
 	let status = await cliJson<ServerStatus>(['server', 'status'], 15_000);
 	if (!status?.running) {
-		for (const host of AITK_HOSTS) {
-			const aitk = `http://${host}:${AITK_DEFAULT_PORT}`;
-			if (await alive(aitk)) {
-				return (cached = aitk);
-			}
-		}
 		// First start also downloads execution providers, which is slow.
 		await cliJson(['server', 'start'], 600_000);
 		status = await cliJson<ServerStatus>(['server', 'status'], 15_000);
@@ -197,6 +191,17 @@ export async function discoverEndpoint(configured?: string): Promise<string> {
 		throw new Error(`Foundry Local is not reachable. ${installHint()}`);
 	}
 	return (cached = url.replace(/\/+$/, ''));
+}
+
+/** Resolve the separate, fixed-port Foundry Toolkit server without using the CLI. */
+export async function discoverToolkitEndpoint(): Promise<string> {
+	for (const host of AITK_HOSTS) {
+		const endpoint = `http://${host}:${AITK_DEFAULT_PORT}`;
+		if (await alive(endpoint)) {
+			return endpoint;
+		}
+	}
+	throw new Error('Foundry Toolkit is not running on port 5272.');
 }
 
 /** Called after a request fails, so the next one re-discovers a restarted daemon. */

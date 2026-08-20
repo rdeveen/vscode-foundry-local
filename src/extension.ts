@@ -6,6 +6,7 @@ import {
 	cliAvailable,
 	cliCommandLine,
 	discoverEndpoint,
+	discoverToolkitEndpoint,
 	estimateTokens,
 	forgetEndpoint,
 	installHint,
@@ -17,7 +18,8 @@ import {
 	toOpenAiMessages,
 } from './foundry.js';
 
-const VENDOR = 'foundry-local';
+const CLI_VENDOR = 'foundry-local';
+const TOOLKIT_VENDOR = 'foundry-toolkit';
 
 function config() {
 	return vscode.workspace.getConfiguration('foundryLocal');
@@ -31,6 +33,12 @@ class FoundryLocalProvider implements vscode.LanguageModelChatProvider {
 	private readonly changed = new vscode.EventEmitter<void>();
 	readonly onDidChangeLanguageModelChatInformation = this.changed.event;
 
+	constructor(
+		private readonly resolveEndpoint: () => Promise<string>,
+		private readonly canLoadModels: boolean,
+		private readonly sourceLabel: string
+	) {}
+
 	refresh(): void {
 		forgetEndpoint();
 		this.changed.fire();
@@ -41,7 +49,7 @@ class FoundryLocalProvider implements vscode.LanguageModelChatProvider {
 	): Promise<vscode.LanguageModelChatInformation[]> {
 		let models: Model[];
 		try {
-			models = await listModels(await endpoint());
+			models = await listModels(await this.resolveEndpoint());
 		} catch (err) {
 			if (!options.silent) {
 				vscode.window.showErrorMessage(err instanceof Error ? err.message : String(err));
@@ -58,7 +66,7 @@ class FoundryLocalProvider implements vscode.LanguageModelChatProvider {
 			family: m.alias ?? m.id,
 			version: '1.0.0',
 			detail: m.device,
-			tooltip: `${m.id} — runs locally via Foundry Local`,
+			tooltip: `${m.id} — runs locally via ${this.sourceLabel}`,
 			maxInputTokens,
 			maxOutputTokens,
 			capabilities: { imageInput: false, toolCalling: m.supportsToolCalling ?? false },
@@ -72,7 +80,7 @@ class FoundryLocalProvider implements vscode.LanguageModelChatProvider {
 		progress: vscode.Progress<vscode.LanguageModelResponsePart>,
 		token: vscode.CancellationToken
 	): Promise<void> {
-		const base = await endpoint();
+		const base = await this.resolveEndpoint();
 		const body = {
 			model: model.id,
 			messages: toOpenAiMessages(messages),
@@ -105,7 +113,7 @@ class FoundryLocalProvider implements vscode.LanguageModelChatProvider {
 					throw err;
 				}
 			}
-			if (emitted.chunks === 0 && !token.isCancellationRequested) {
+			if (this.canLoadModels && emitted.chunks === 0 && !token.isCancellationRequested) {
 				await vscode.window.withProgress(
 					{ location: vscode.ProgressLocation.Notification, title: `Loading ${model.name}…` },
 					() => loadModel(model.id)
@@ -210,16 +218,19 @@ async function manage(provider: FoundryLocalProvider): Promise<void> {
 }
 
 export function activate(context: vscode.ExtensionContext): void {
-	const provider = new FoundryLocalProvider();
+	const cliProvider = new FoundryLocalProvider(endpoint, true, 'Foundry Local CLI');
+	const toolkitProvider = new FoundryLocalProvider(discoverToolkitEndpoint, false, 'Foundry Toolkit');
 	setCliPath(config().get<string>('cliPath'));
 
 	context.subscriptions.push(
-		vscode.lm.registerLanguageModelChatProvider(VENDOR, provider),
-		vscode.commands.registerCommand('foundryLocal.manage', () => manage(provider)),
+		vscode.lm.registerLanguageModelChatProvider(CLI_VENDOR, cliProvider),
+		vscode.lm.registerLanguageModelChatProvider(TOOLKIT_VENDOR, toolkitProvider),
+		vscode.commands.registerCommand('foundryLocal.manage', () => manage(cliProvider)),
 		vscode.workspace.onDidChangeConfiguration((e) => {
 			if (e.affectsConfiguration('foundryLocal')) {
 				setCliPath(config().get<string>('cliPath'));
-				provider.refresh();
+				cliProvider.refresh();
+				toolkitProvider.refresh();
 			}
 		})
 	);
