@@ -1,0 +1,15 @@
+.vscode/**
+.vscode-test/**
+.claude/**
+.github/**
+scripts/**
+src/**
+out/**/*.map
+out/selfcheck.*
+out/livecheck.*
+out/runTest.*
+out/test/**
+node_modules/**
+tsconfig.json
+package-lock.json
+.gitignore

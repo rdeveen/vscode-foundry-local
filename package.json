@@ -1,0 +1,104 @@
+{
+  "name": "foundry-local-chat",
+  "displayName": "Foundry Local Chat",
+  "description": "Use your local Foundry Local models in VS Code chat — no cloud, no API key.",
+  "version": "0.1.0",
+  "publisher": "senssei",
+  "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/senssei/vscode-foundry-local.git"
+  },
+  "bugs": {
+    "url": "https://github.com/senssei/vscode-foundry-local/issues"
+  },
+  "homepage": "https://github.com/senssei/vscode-foundry-local#readme",
+  "engines": {
+    "vscode": "^1.104.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "keywords": [
+    "foundry local",
+    "local llm",
+    "offline",
+    "onnx",
+    "language model provider"
+  ],
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true,
+      "description": "Only machine-scoped settings are read, so a workspace cannot redirect the endpoint or the CLI path."
+    },
+    "virtualWorkspaces": true
+  },
+  "main": "./out/extension.js",
+  "contributes": {
+    "languageModelChatProviders": [
+      {
+        "vendor": "foundry-local",
+        "displayName": "Foundry Local",
+        "managementCommand": "foundryLocal.manage"
+      }
+    ],
+    "commands": [
+      {
+        "command": "foundryLocal.manage",
+        "title": "Manage Models",
+        "category": "Foundry Local"
+      }
+    ],
+    "configuration": {
+      "title": "Foundry Local Chat",
+      "properties": {
+        "foundryLocal.endpoint": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Base URL of the Foundry Local server, e.g. `http://127.0.0.1:5272`. Leave empty to auto-discover via the `foundry` CLI, then the AI Toolkit default port 5272."
+        },
+        "foundryLocal.cliPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Full path to the `foundry` executable. Leave empty to find it on PATH. Useful on Windows, where VS Code keeps the pre-install PATH until it is restarted."
+        },
+        "foundryLocal.maxInputTokens": {
+          "type": "number",
+          "default": 8192,
+          "scope": "machine",
+          "description": "Context window reported to VS Code. Foundry Local does not publish per-model context lengths, so lower this if you see truncation errors."
+        },
+        "foundryLocal.maxOutputTokens": {
+          "type": "number",
+          "default": 4096,
+          "scope": "machine",
+          "description": "Maximum tokens requested per completion."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "test": "tsc -p . && node out/selfcheck.js",
+    "live": "tsc -p . && node out/livecheck.js",
+    "integration": "tsc -p . && node out/runTest.js",
+    "package": "npx @vscode/vsce package",
+    "publish": "npx @vscode/vsce publish",
+    "vscode:prepublish": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.104.0",
+    "@vscode/test-electron": "^3.1.0",
+    "typescript": "^5.9.0"
+  }
+}
